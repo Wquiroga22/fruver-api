@@ -1,50 +1,58 @@
 package com.fruver.fruverapi.controller;
 
-import com.fruver.fruverapi.model.Producto;
-import com.fruver.fruverapi.repository.ProductoRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RestController
-@RequestMapping("/productos")
+@RequestMapping("/api/productos")
 public class ProductoController {
 
-    private final ProductoRepository repository;
+    // Simulación de base de datos en memoria
+    private List<String> productos = new ArrayList<>();
+    private AtomicInteger idCounter = new AtomicInteger();
 
-    public ProductoController(ProductoRepository repository) {
-        this.repository = repository;
-    }
-
-    // ✅ GET - Listar todos los productos
+    // GET - listar productos
     @GetMapping
-    public List<Producto> obtenerProductos() {
-        return repository.findAll();
+    public List<String> listarProductos() {
+        return productos;
     }
 
-    // ✅ GET - Obtener un producto por ID
+    // GET por ID
     @GetMapping("/{id}")
-    public Optional<Producto> obtenerProductoPorId(@PathVariable Long id) {
-        return repository.findById(id);
+    public String obtenerProducto(@PathVariable int id) {
+        if (id < productos.size()) {
+            return productos.get(id);
+        }
+        return "Producto no encontrado";
     }
 
-    // ✅ POST - Crear producto
+    // POST - crear producto
     @PostMapping
-    public Producto crearProducto(@RequestBody Producto producto) {
-        return repository.save(producto);
+    public String crearProducto(@RequestBody String producto) {
+        productos.add(producto);
+        return "Producto creado: " + producto;
     }
 
-    // ✅ PUT - Actualizar producto
+    // PUT - actualizar producto
     @PutMapping("/{id}")
-    public Producto actualizarProducto(@PathVariable Long id, @RequestBody Producto producto) {
-        producto.setId(id);
-        return repository.save(producto);
+    public String actualizarProducto(@PathVariable int id, @RequestBody String producto) {
+        if (id < productos.size()) {
+            productos.set(id, producto);
+            return "Producto actualizado en ID: " + id;
+        }
+        return "Producto no encontrado";
     }
 
-    // ✅ DELETE - Eliminar producto
+    // DELETE - eliminar producto
     @DeleteMapping("/{id}")
-    public void eliminarProducto(@PathVariable Long id) {
-        repository.deleteById(id);
+    public String eliminarProducto(@PathVariable int id) {
+        if (id < productos.size()) {
+            productos.remove(id);
+            return "Producto eliminado ID: " + id;
+        }
+        return "Producto no encontrado";
     }
 }
